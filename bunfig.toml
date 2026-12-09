@@ -21,4 +21,11 @@ coverageDir = "./.coverage"
 typeAware = true
 
 [fmt]
+useTabs = true
+tabWidth = 2
+semi = true
+singleQuote = true
+printWidth = 120
 sortImports = true
+sortPackageJson = true
+ignorePatterns = ["CHANGELOG.md", "src/generated/"]
