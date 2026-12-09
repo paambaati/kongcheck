@@ -26,27 +26,18 @@
 		"start": "bun run src/cli.ts",
 		"test": "bun test src/",
 		"test:coverage": "bun run test --coverage",
-		"typecheck": "tsc --noEmit",
-		"build": "bun build --compile --target bun --outfile dist/kongcheck src/cli.ts",
-		"lint": "oxlint",
-		"lint:fix": "oxlint --fix",
-		"format": "oxfmt",
-		"format:check": "oxfmt --check"
+		"build": "bun build --compile --target bun --outfile dist/kongcheck src/cli.ts"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/server": "2.3.1",
-		"@valibot/to-json-schema": "1.8.0",
-		"cac": "7.1.0",
+		"@modelcontextprotocol/server": "2.5.0",
+		"@valibot/to-json-schema": "1.8.1",
+		"cac": "7.1.1",
 		"nspin-bun": "1.2.1",
 		"tiny-relative-date": "2.0.2",
-		"valibot": "1.5.0"
+		"valibot": "1.6.0"
 	},
 	"devDependencies": {
-		"@types/bun": "1.4.3",
-		"oxfmt": "0.74.0",
-		"oxlint": "1.89.0",
-		"oxlint-tsgolint": "7.0.2004",
-		"typescript": "7.0.2"
+		"@types/bun": "1.4.5"
 	},
 	"devEngines": {
 		"runtime": {

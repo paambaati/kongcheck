@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
 import { _cache, fetchKonnectConfigCached, resolveConfig } from './mcp.ts';
-import type { KonnectData, KonnectConfig } from './types.ts';
+import type { KonnectConfig, KonnectData } from './types.ts';
 
 // Snapshot the real env before every test and restore it after, so nothing
 // leaks between tests or into the rest of the suite.
@@ -130,9 +130,9 @@ describe('fetchKonnectConfigCached', () => {
 
 	it('calls the fetch function on the first request', async () => {
 		let calls = 0;
-		const stub = async (_cfg: KonnectConfig) => {
+		const stub = (_cfg: KonnectConfig) => {
 			calls++;
-			return stubData('first');
+			return Promise.resolve(stubData('first'));
 		};
 		await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
 		expect(calls, 'fetch function must be called once for a cold cache').toBe(1);
@@ -140,9 +140,9 @@ describe('fetchKonnectConfigCached', () => {
 
 	it('returns cached data on the second call within the TTL', async () => {
 		let calls = 0;
-		const stub = async (_cfg: KonnectConfig) => {
+		const stub = (_cfg: KonnectConfig) => {
 			calls++;
-			return stubData(`call-${calls}`);
+			return Promise.resolve(stubData(`call-${calls}`));
 		};
 		const first = await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
 		const second = await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
@@ -152,9 +152,9 @@ describe('fetchKonnectConfigCached', () => {
 
 	it('refetches after the TTL has elapsed', async () => {
 		let calls = 0;
-		const stub = async (_cfg: KonnectConfig) => {
+		const stub = (_cfg: KonnectConfig) => {
 			calls++;
-			return stubData(`call-${calls}`);
+			return Promise.resolve(stubData(`call-${calls}`));
 		};
 		// Seed the cache with a timestamp far in the past (already expired).
 		_cache.set('us:cp-test', {
@@ -172,9 +172,9 @@ describe('fetchKonnectConfigCached', () => {
 
 	it('keys the cache by region:controlPlaneId — different keys get independent entries', async () => {
 		let calls = 0;
-		const stub = async (_cfg: KonnectConfig) => {
+		const stub = (_cfg: KonnectConfig) => {
 			calls++;
-			return stubData(`call-${calls}`);
+			return Promise.resolve(stubData(`call-${calls}`));
 		};
 		const cfgUs = { ...fakeCfg, region: 'us' };
 		const cfgEu = { ...fakeCfg, region: 'eu' };
@@ -185,7 +185,7 @@ describe('fetchKonnectConfigCached', () => {
 	});
 
 	it('second call to the same key does not increment the cache size', async () => {
-		const stub = async (_cfg: KonnectConfig) => stubData('x');
+		const stub = (_cfg: KonnectConfig) => Promise.resolve(stubData('x'));
 		await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
 		await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
 		expect(_cache.size, 'repeated calls to the same key must not grow the cache').toBe(1);
@@ -193,9 +193,9 @@ describe('fetchKonnectConfigCached', () => {
 
 	it('bypasses the cache entirely when cacheTtlMs is 0', async () => {
 		let calls = 0;
-		const stub = async (_cfg: KonnectConfig) => {
+		const stub = (_cfg: KonnectConfig) => {
 			calls++;
-			return stubData(`call-${calls}`);
+			return Promise.resolve(stubData(`call-${calls}`));
 		};
 		await fetchKonnectConfigCached(fakeCfg, 0, stub);
 		await fetchKonnectConfigCached(fakeCfg, 0, stub);
@@ -208,7 +208,7 @@ describe('fetchKonnectConfigCached', () => {
 		const expiredAt = Date.now() - 120_000;
 		_cache.set('us:cp-other-1', { data: stubData('old-1'), fetchedAt: expiredAt, marshalledByFlavor: new Map() });
 		_cache.set('eu:cp-other-2', { data: stubData('old-2'), fetchedAt: expiredAt, marshalledByFlavor: new Map() });
-		const stub = async (_cfg: KonnectConfig) => stubData('fresh');
+		const stub = (_cfg: KonnectConfig) => Promise.resolve(stubData('fresh'));
 		await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
 		expect(_cache.has('us:cp-other-1'), 'expired entry for a different key must be evicted on write').toBe(false);
 		expect(_cache.has('eu:cp-other-2'), 'expired entry for a different key must be evicted on write').toBe(false);
@@ -218,7 +218,7 @@ describe('fetchKonnectConfigCached', () => {
 	it('does not evict a still-valid entry for a different key', async () => {
 		// Pre-seed a non-expired entry for a different key.
 		_cache.set('eu:cp-other', { data: stubData('valid'), fetchedAt: Date.now(), marshalledByFlavor: new Map() });
-		const stub = async (_cfg: KonnectConfig) => stubData('fresh');
+		const stub = (_cfg: KonnectConfig) => Promise.resolve(stubData('fresh'));
 		await fetchKonnectConfigCached(fakeCfg, 60_000, stub);
 		expect(_cache.has('eu:cp-other'), 'a non-expired entry for a different key must not be evicted').toBe(true);
 	});

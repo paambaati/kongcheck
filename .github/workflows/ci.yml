@@ -5,7 +5,7 @@ on:
 
 jobs:
   lint-and-test:
-    name: Lint & test
+    name: Lint, typecheck & test
     runs-on: ubuntu-slim
     permissions:
       id-token: write
@@ -19,7 +19,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         name: Setup Bun
         with:
-          bun-version: 1.4.x
+          bun-version: canary
 
       - uses: actions/cache@v6
         name: Setup Bun cache
@@ -31,8 +31,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Lint & typecheck
-        run: bun run lint
+      - name: Lint
+        run: bun lint --max-warnings=0
+
+      - name: Typecheck
+        run: bun check
+
+      - name: Check formatting
+        run: bun fmt --check
 
       - name: Run tests
         run: bun run test:coverage

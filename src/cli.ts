@@ -30,7 +30,7 @@ import { name, version } from '../package.json';
 import { analyzeRoutes } from './analyzer.ts';
 import { fetchKonnectConfig, loadLocalConfig } from './client.ts';
 import { applyFindingFilter, parseFilters } from './filter.ts';
-import { formatHuman, formatJSON, formatCSV, formatDumpSummary, shouldFail, konnectRouteUrl } from './formatter.ts';
+import { formatCSV, formatDumpSummary, formatHuman, formatJSON, konnectRouteUrl, shouldFail } from './formatter.ts';
 import type { KonnectContext } from './formatter.ts';
 import { startMcpServer } from './mcp.ts';
 import { compareRoutes, marshalRoute, simulateRequest } from './router.ts';
@@ -269,7 +269,7 @@ cli
 				marshalled.push(marshalRoute(r, svc, flavor));
 			} else {
 				for (const path of paths) {
-					marshalled.push(marshalRoute({ ...r, paths: [path] } as typeof r, svc, flavor));
+					marshalled.push(marshalRoute({ ...r, paths: [path] }, svc, flavor));
 				}
 			}
 		}

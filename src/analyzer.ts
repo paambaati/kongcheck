@@ -308,7 +308,7 @@ export function analyzeRoutes(fetched: KonnectData, options: AnalyzeOptions = {}
 			// gets its own single-path slice so max_uri_length scores correctly.
 			for (const path of paths) {
 				const singlePathRoute = { ...r, paths: [path] };
-				marshalledRoutes.push(marshalRoute(singlePathRoute as typeof r, svc, flavor));
+				marshalledRoutes.push(marshalRoute(singlePathRoute, svc, flavor));
 			}
 		}
 	}

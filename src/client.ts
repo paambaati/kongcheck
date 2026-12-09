@@ -407,7 +407,7 @@ async function detectRouterFlavor(
 		};
 		const raw = body?.config?.router_flavor;
 		if (raw === 'traditional' || raw === 'traditional_compatible' || raw === 'expressions') {
-			return raw as RouterFlavor;
+			return raw;
 		}
 	} catch {
 		// Ignore – flavor detection is best-effort; inferFlavorFromRoutes is tried next.
@@ -439,7 +439,7 @@ export interface LocalConfigDump {
  */
 export async function loadLocalConfig(filePath: string): Promise<KonnectData> {
 	const text = await Bun.file(filePath).text();
-	const parsed: LocalConfigDump = JSON.parse(text);
+	const parsed = JSON.parse(text) as LocalConfigDump;
 
 	const services = new Map<string, KongService>();
 	for (const svc of parsed.services ?? []) {
