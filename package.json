@@ -26,7 +26,6 @@
 		"start": "bun run src/cli.ts",
 		"test": "bun test src/",
 		"test:coverage": "bun run test --coverage",
-		"typecheck": "bun check",
 		"build": "bun build --compile --target bun --outfile dist/kongcheck src/cli.ts"
 	},
 	"dependencies": {
