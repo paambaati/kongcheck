@@ -27,11 +27,7 @@
 		"test": "bun test src/",
 		"test:coverage": "bun run test --coverage",
 		"typecheck": "bun check",
-		"build": "bun build --compile --target bun --outfile dist/kongcheck src/cli.ts",
-		"lint": "oxlint",
-		"lint:fix": "oxlint --fix",
-		"format": "bun fmt",
-		"format:check": "bun fmt --check"
+		"build": "bun build --compile --target bun --outfile dist/kongcheck src/cli.ts"
 	},
 	"dependencies": {
 		"@modelcontextprotocol/server": "2.5.0",
