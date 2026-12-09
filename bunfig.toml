@@ -16,3 +16,9 @@ randomize = true
 coverageSkipTestFiles = true
 coverageReporter = ["text", "lcov"]
 coverageDir = "./.coverage"
+
+[lint]
+typeAware = true
+
+[fmt]
+sortImports = true
