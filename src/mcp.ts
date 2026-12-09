@@ -23,9 +23,9 @@ import * as v from 'valibot';
 import { name, version } from '../package.json';
 import { analyzeRoutes } from './analyzer.ts';
 import { fetchKonnectConfig, REGION_MAP } from './client.ts';
-import { applyFindingFilter, parseFilters, type FilterKey } from './filter.ts';
+import { applyFindingFilter, type FilterKey, parseFilters } from './filter.ts';
 import { compareRoutes, marshalRoute, simulateRequest } from './router.ts';
-import type { KonnectData, KonnectConfig, MarshalledRoute, RouterFlavor } from './types.ts';
+import type { KonnectConfig, KonnectData, MarshalledRoute, RouterFlavor } from './types.ts';
 import { normalizePath } from './utils.ts';
 
 /** Fields common to every tool that needs a live Konnect connection. */
@@ -410,7 +410,7 @@ export async function startMcpServer(cacheTtlMs = 60_000): Promise<void> {
 							marshalled.push(marshalRoute(r, svc, resolvedFlavor));
 						} else {
 							for (const p of paths) {
-								marshalled.push(marshalRoute({ ...r, paths: [p] } as typeof r, svc, resolvedFlavor));
+								marshalled.push(marshalRoute({ ...r, paths: [p] }, svc, resolvedFlavor));
 							}
 						}
 					}

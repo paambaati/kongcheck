@@ -17,8 +17,8 @@ import {
 	generateCandidateRequests,
 	suggestRegexFix,
 } from '../src/analyzer.ts';
-import { marshalRoute } from '../src/router.ts';
-import type { KonnectData, KongRoute, RouterFlavor } from '../src/types.ts';
+import { compareRoutes, marshalRoute, simulateRequest } from '../src/router.ts';
+import type { KongRoute, KonnectData, RouterFlavor } from '../src/types.ts';
 
 /** Builds a minimal KonnectData payload for analyzer tests. */
 function makeConfig(routes: KongRoute[], flavor: RouterFlavor = 'traditional'): KonnectData {
@@ -1155,13 +1155,12 @@ describe('analyzeRoutes – plain-host vs wildcard-host correctly ordered (not a
 	});
 
 	it('the plain-host route wins the simulation for a matching request', () => {
-		const { marshalRoute: mr, compareRoutes: cr, simulateRequest: sr } = require('../src/router.ts');
 		const services = config.services;
-		const [r1, r2] = config.routes;
-		const m1 = mr(r1, services.get('svc-payments'), 'traditional');
-		const m2 = mr(r2, services.get('svc-catchall'), 'traditional');
-		const sorted = [m1, m2].sort(cr);
-		const result = sr(sorted, {
+		const [r1, r2] = config.routes as [KongRoute, KongRoute];
+		const m1 = marshalRoute(r1, services.get('svc-payments'), 'traditional');
+		const m2 = marshalRoute(r2, services.get('svc-catchall'), 'traditional');
+		const sorted = [m1, m2].sort(compareRoutes);
+		const result = simulateRequest(sorted, {
 			method: 'GET',
 			host: 'payments.internal.example.com',
 			path: '/v1/payments',
@@ -1209,13 +1208,12 @@ describe('analyzeRoutes – wildcard-with-port vs wildcard-without-port is corre
 	});
 
 	it('the wildcard-with-port route wins the simulation for a ported request', () => {
-		const { marshalRoute: mr, compareRoutes: cr, simulateRequest: sr } = require('../src/router.ts');
 		const services = config.services;
-		const [r1, r2] = config.routes;
-		const m1 = mr(r1, services.get('svc-tls'), 'traditional');
-		const m2 = mr(r2, services.get('svc-http'), 'traditional');
-		const sorted = [m1, m2].sort(cr);
-		const result = sr(sorted, {
+		const [r1, r2] = config.routes as [KongRoute, KongRoute];
+		const m1 = marshalRoute(r1, services.get('svc-tls'), 'traditional');
+		const m2 = marshalRoute(r2, services.get('svc-http'), 'traditional');
+		const sorted = [m1, m2].sort(compareRoutes);
+		const result = simulateRequest(sorted, {
 			method: 'GET',
 			host: 'api.internal.example.com:8443',
 			path: '/v1/api',

@@ -12,14 +12,14 @@
  * A finding is included when ANY of its involved routes satisfies all predicates.
  */
 
-import { describe, it, expect } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import {
+	applyFindingFilter,
 	parseFilter,
 	parseFilters,
-	routeMatchesPredicate,
 	routeMatchesAllPredicates,
-	applyFindingFilter,
+	routeMatchesPredicate,
 } from './filter.ts';
 import type { Finding, KongRoute, KongService } from './types.ts';
 
